@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Common Frame and Quota Mistakes — Classifier</title>
+  <style>
+    :root {
+      --bg: #f4f3f5;
+      --surface: #ffffff;
+      --panel: #e8e6df;
+      --ink: #000000;
+      --accent: #005a9e;
+      --border: #4a4a4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 12px; font-size: 22px; font-weight: 600; }
+    .card {
+      padding: 16px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .meta { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .prompt { font-size: 18px; font-weight: 600; margin: 0; }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--panel);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: #091f2c;
+      text-align: center;
+    }
+    button:focus-visible {
+      outline: 3px solid #091f2c;
+      outline-offset: 2px;
+    }
+    .feedback {
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 14px;
+    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="app" aria-labelledby="title">
+    <div class="badge">Practice - not graded</div>
+    <h1 id="title"></h1>
+
+    <section id="quizView">
+      <div class="card">
+        <div class="meta" id="progress" aria-live="polite"></div>
+        <p class="prompt" id="itemText"></p>
+      </div>
+      <div class="choices" id="choices" role="group" aria-label="Categories"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+      <div class="actions">
+        <button type="button" class="primary" id="nextBtn" hidden>Next item</button>
+      </div>
+    </section>
+
+    <section class="card" id="summaryView" hidden>
+      <h2 id="summaryText" aria-live="polite"></h2>
+      <button type="button" class="primary" id="retryBtn">Try again</button>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG = {
+      "title": "Common Frame and Quota Mistakes and How to Avoid Them",
+      "categories": [
+        "Accepting the List as Given",
+        "Setting Quotas That Cannot Fill",
+        "Over-Weighting One Data Segment",
+        "Keeping No Screening Record"
+      ],
+      "items": [
+        {
+          "text": "A gym assumes its mobile-app member file covers all members, missing people who never installed the app.",
+          "category": "Accepting the List as Given",
+          "explanation": "A contact list labeled as complete can still leave out whole groups, so check who made it and who is missing."
+        },
+        {
+          "text": "A survey aims for 25 completes from members over age 65, but the list only has 18 eligible contacts.",
+          "category": "Setting Quotas That Cannot Fill",
+          "explanation": "Compare every quota target against eligible contacts before launch and adjust the source or target if it cannot fill."
+        },
+        {
+          "text": "Eighty of 100 replies come from daily visitors, so averages reflect them more than monthly visitors.",
+          "category": "Over-Weighting One Data Segment",
+          "explanation": "Set quotas before launch and monitor group mix during fieldwork so one segment does not dominate results."
+        },
+        {
+          "text": "Weeks later, nobody can explain why a record was excluded because rules, statuses, and dates were not saved.",
+          "category": "Keeping No Screening Record",
+          "explanation": "Keep screened-out records alongside kept ones with the rule applied, status, and decision date."
+        },
+        {
+          "text": "Before launch, add one sentence to study notes stating which group is missing from the file.",
+          "category": "Accepting the List as Given",
+          "explanation": "Documenting who is missing from a list prevents treating a biased label as full coverage."
+        },
+        {
+          "text": "When final mix stays uneven, report each group's results separately with its respondent count.",
+          "category": "Over-Weighting One Data Segment",
+          "explanation": "Reporting uneven segments separately keeps one active group from distorting the overall takeaway."
+        }
+      ]
+    };
+
+    let idx = 0;
+    let tries = 0;
+    let correctCount = 0;
+    let resolved = false;
+
+    const titleEl = document.getElementById("title");
+    const progressEl = document.getElementById("progress");
+    const itemTextEl = document.getElementById("itemText");
+    const choicesEl = document.getElementById("choices");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const quizView = document.getElementById("quizView");
+    const summaryView = document.getElementById("summaryView");
+    const summaryText = document.getElementById("summaryText");
+    const retryBtn = document.getElementById("retryBtn");
+
+    titleEl.textContent = CONFIG.title;
+
+    function renderItem() {
+      const item = CONFIG.items[idx];
+      tries = 0;
+      resolved = false;
+      nextBtn.hidden = true;
+      feedbackEl.hidden = true;
+      progressEl.textContent = `Item ${idx + 1} of ${CONFIG.items.length}`;
+      itemTextEl.textContent = item.text;
+      choicesEl.innerHTML = "";
+
+      CONFIG.categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat;
+        btn.addEventListener("click", () => choose(cat));
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function lockChoices() {
+      choicesEl.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    }
+
+    function choose(selected) {
+      if (resolved) return;
+      const item = CONFIG.items[idx];
+      tries += 1;
+      feedbackEl.hidden = false;
+
+      if (selected === item.category) {
+        correctCount += 1;
+        resolved = true;
+        lockChoices();
+        feedbackEl.textContent = `Correct (${item.category}). ${item.explanation}`;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+      } else if (tries === 1) {
+        feedbackEl.textContent = "Not that category. Try once more.";
+      } else {
+        resolved = true;
+        lockChoices();
+        feedbackEl.textContent = `Answer: ${item.category}. ${item.explanation}`;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      idx += 1;
+      if (idx < CONFIG.items.length) {
+        renderItem();
+      } else {
+        quizView.hidden = true;
+        summaryView.hidden = false;
+        summaryText.textContent = `You placed ${correctCount} of ${CONFIG.items.length} correctly`;
+        retryBtn.focus();
+      }
+    });
+
+    retryBtn.addEventListener("click", () => {
+      idx = 0;
+      correctCount = 0;
+      summaryView.hidden = true;
+      quizView.hidden = false;
+      renderItem();
+    });
+
+    renderItem();
+  </script>
+</body>
+</html>
