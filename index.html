@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set Up Folders and Version History — Walkthrough</title>
+  <style>
+    :root {
+      --bg: #f4f3f5;
+      --surface: #ffffff;
+      --panel: #e8e6df;
+      --ink: #000000;
+      --accent: #005a9e;
+      --border: #4a4a4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 12px; font-size: 22px; font-weight: 600; }
+    h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+    .toolbar, .steps-nav, .mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--panel);
+      border: 2px solid var(--border);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"], button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: #091f2c;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:focus-visible {
+      outline: 3px solid #091f2c;
+      outline-offset: 2px;
+    }
+    .stage {
+      position: relative;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      min-height: 260px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .stage-placeholder {
+      border: 2px dashed var(--border);
+      background: var(--surface);
+      padding: 28px 16px;
+      text-align: center;
+    }
+    .stage img { display: block; width: 100%; height: auto; }
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #091f2c;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hotspot[aria-expanded="true"] {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px #091f2c;
+    }
+    .callout, .feedback, .ending {
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+    .caption { font-weight: 600; margin: 0 0 8px; }
+    .img-desc { margin: 0 0 12px; font-size: 14px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="app" aria-labelledby="title">
+    <div class="badge">Practice - not graded</div>
+    <h1 id="title"></h1>
+
+    <div class="toolbar">
+      <button type="button" id="prevBtn">Previous</button>
+      <span id="counter" aria-live="polite"></span>
+      <button type="button" id="nextBtn">Next</button>
+    </div>
+
+    <nav class="steps-nav" id="stepJump" aria-label="Jump to step"></nav>
+
+    <div class="mode-row" role="group" aria-label="Walkthrough mode">
+      <button type="button" id="showMeBtn" aria-pressed="true">Show me</button>
+      <button type="button" id="tryItBtn" aria-pressed="false">Try it</button>
+    </div>
+
+    <section id="walkthroughView">
+      <div class="stage" id="stage"></div>
+      <p class="caption" id="caption"></p>
+      <p class="img-desc" id="imgDesc"></p>
+      <div class="callout" id="calloutBox" hidden></div>
+      <div class="feedback" id="feedbackBox" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="ending" id="endingView" hidden></section>
+  </main>
+
+  <script>
+    const CONFIG = {
+      "title": "Set Up Folders and Version History",
+      "steps": [
+        {
+          "title": "Create a Folder Structure",
+          "image_src": "REPLACE_WITH_SCREENSHOT_FILE_OR_URL",
+          "caption": "Select Add new and then Folder to create the study folder and subfolders.",
+          "image_description": "The OneDrive My files page with the new item menu open. Callout 1 marks the Add new button. Callout 2 marks the Folder option.",
+          "hotspots": [
+            { "id": 1, "x": 20, "y": 25, "label": "Add new button" },
+            { "id": 2, "x": 35, "y": 55, "label": "Folder option" }
+          ],
+          "try_it": {
+            "prompt": "Where would you select to open the Folder option?",
+            "correct_pin": 2,
+            "feedback": "Callout 2 marks the Folder option."
+          }
+        },
+        {
+          "title": "Upload and Rename a File",
+          "image_src": "REPLACE_WITH_SCREENSHOT_FILE_OR_URL",
+          "caption": "Select the uploaded file in 01_Raw, then choose Rename to apply the naming pattern.",
+          "image_description": "The 01_Raw folder with one Excel file selected. Callout 1 marks the selected file. Callout 2 marks the Rename command.",
+          "hotspots": [
+            { "id": 1, "x": 30, "y": 40, "label": "Selected file" },
+            { "id": 2, "x": 65, "y": 25, "label": "Rename command" }
+          ],
+          "try_it": {
+            "prompt": "Where would you select to use the Rename command?",
+            "correct_pin": 2,
+            "feedback": "Callout 2 marks the Rename command."
+          }
+        },
+        {
+          "title": "View Version History",
+          "image_src": "REPLACE_WITH_SCREENSHOT_FILE_OR_URL",
+          "caption": "Open Version history on the working file to review earlier saves and restore if needed.",
+          "image_description": "The Version history list for the working file. Callout 1 marks the current version. Callout 2 marks an earlier version. Callout 3 marks the menu that offers the option to restore that earlier version.",
+          "hotspots": [
+            { "id": 1, "x": 45, "y": 25, "label": "Current version" },
+            { "id": 2, "x": 45, "y": 55, "label": "Earlier version" },
+            { "id": 3, "x": 78, "y": 55, "label": "Menu to restore an earlier version" }
+          ],
+          "try_it": {
+            "prompt": "Where would you select to open the menu that offers the option to restore an earlier version?",
+            "correct_pin": 3,
+            "feedback": "Callout 3 marks the menu that offers the option to restore that earlier version."
+          }
+        }
+      ],
+      "ending_state": "The study has a protected raw export in 01_Raw, a labeled working copy in 02_Working, a Notes sheet naming the raw file, and version history showing saves."
+    };
+
+    let stepIndex = 0;
+    let mode = "show";
+    let activePin = null;
+    let onEnding = false;
+    let attemptsByStep = {};
+    let lastPinEl = null;
+
+    const titleEl = document.getElementById("title");
+    const counterEl = document.getElementById("counter");
+    const stepJumpEl = document.getElementById("stepJump");
+    const stageEl = document.getElementById("stage");
+    const captionEl = document.getElementById("caption");
+    const imgDescEl = document.getElementById("imgDesc");
+    const calloutBox = document.getElementById("calloutBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const walkthroughView = document.getElementById("walkthroughView");
+    const endingView = document.getElementById("endingView");
+    const showMeBtn = document.getElementById("showMeBtn");
+    const tryItBtn = document.getElementById("tryItBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    titleEl.textContent = CONFIG.title;
+
+    function renderJumpButtons() {
+      stepJumpEl.innerHTML = "";
+      CONFIG.steps.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = `Step ${i + 1}`;
+        b.className = (!onEnding && i === stepIndex) ? "active" : "";
+        b.setAttribute("aria-current", (!onEnding && i === stepIndex) ? "step" : "false");
+        b.addEventListener("click", () => { onEnding = false; stepIndex = i; activePin = null; render(); });
+        stepJumpEl.appendChild(b);
+      });
+      const endBtn = document.createElement("button");
+      endBtn.type = "button";
+      endBtn.textContent = "Ending state";
+      endBtn.className = onEnding ? "active" : "";
+      endBtn.setAttribute("aria-current", onEnding ? "page" : "false");
+      endBtn.addEventListener("click", () => { onEnding = true; activePin = null; render(); });
+      stepJumpEl.appendChild(endBtn);
+    }
+
+    function render() {
+      renderJumpButtons();
+      showMeBtn.setAttribute("aria-pressed", String(mode === "show"));
+      tryItBtn.setAttribute("aria-pressed", String(mode === "try"));
+      prevBtn.disabled = !onEnding && stepIndex === 0;
+
+      if (onEnding) {
+        walkthroughView.hidden = true;
+        endingView.hidden = false;
+        endingView.replaceChildren();
+        const h = document.createElement("h2");
+        h.textContent = "Ending state";
+        const p = document.createElement("p");
+        p.textContent = CONFIG.ending_state;
+        endingView.append(h, p);
+        counterEl.textContent = "Ending state";
+        nextBtn.disabled = true;
+        return;
+      }
+
+      walkthroughView.hidden = false;
+      endingView.hidden = true;
+      nextBtn.disabled = false;
+
+      const step = CONFIG.steps[stepIndex];
+      counterEl.textContent = `Step ${stepIndex + 1} of ${CONFIG.steps.length + 1} — ${step.title}`;
+      captionEl.textContent = step.caption;
+      imgDescEl.textContent = `Image description: ${step.image_description}`;
+
+      stageEl.innerHTML = "";
+      if (step.image_src && !step.image_src.startsWith("REPLACE_WITH_")) {
+        const img = document.createElement("img");
+        img.src = step.image_src;
+        img.alt = step.image_description;
+        stageEl.appendChild(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "stage-placeholder";
+        ph.textContent = `Screenshot placeholder: ${step.title}`;
+        stageEl.appendChild(ph);
+      }
+
+      step.hotspots.forEach(h => {
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "hotspot";
+        pin.style.left = `${h.x}%`;
+        pin.style.top = `${h.y}%`;
+        pin.textContent = String(h.id);
+        pin.setAttribute("aria-label", `Callout ${h.id}: ${h.label}`);
+        pin.setAttribute("aria-expanded", String(mode === "show" && activePin === h.id));
+        pin.addEventListener("click", (e) => handlePin(h.id, e.currentTarget));
+        stageEl.appendChild(pin);
+      });
+
+      calloutBox.hidden = true;
+      feedbackBox.hidden = true;
+
+      if (mode === "show" && activePin !== null) {
+        const found = step.hotspots.find(h => h.id === activePin);
+        if (found) {
+          calloutBox.hidden = false;
+          calloutBox.textContent = `Callout ${found.id}: ${found.label}`;
+        }
+      } else if (mode === "try") {
+        feedbackBox.hidden = false;
+        const attempts = attemptsByStep[stepIndex] || 0;
+        feedbackBox.textContent = attempts >= 2 ? step.try_it.feedback : step.try_it.prompt;
+      }
+    }
+
+    function handlePin(id, pinEl) {
+      const step = CONFIG.steps[stepIndex];
+      lastPinEl = pinEl;
+      if (mode === "show") {
+        activePin = (activePin === id) ? null : id;
+        render();
+        return;
+      }
+      const attempts = attemptsByStep[stepIndex] || 0;
+      if (attempts >= 2) {
+        feedbackBox.hidden = false;
+        feedbackBox.textContent = step.try_it.feedback;
+        return;
+      }
+      attemptsByStep[stepIndex] = attempts + 1;
+      feedbackBox.hidden = false;
+      if (id === step.try_it.correct_pin) {
+        attemptsByStep[stepIndex] = 2;
+        feedbackBox.textContent = `Correct. ${step.try_it.feedback}`;
+      } else if (attemptsByStep[stepIndex] === 1) {
+        feedbackBox.textContent = "Not that pin. Try once more.";
+      } else {
+        feedbackBox.textContent = `Answer: ${step.try_it.feedback}`;
+      }
+    }
+
+    showMeBtn.addEventListener("click", () => { mode = "show"; activePin = null; render(); });
+    tryItBtn.addEventListener("click", () => { mode = "try"; activePin = null; render(); });
+    prevBtn.addEventListener("click", () => {
+      if (onEnding) { onEnding = false; stepIndex = CONFIG.steps.length - 1; }
+      else if (stepIndex > 0) { stepIndex--; }
+      activePin = null;
+      render();
+    });
+    nextBtn.addEventListener("click", () => {
+      if (stepIndex < CONFIG.steps.length - 1) { stepIndex++; }
+      else { onEnding = true; }
+      activePin = null;
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && activePin !== null) {
+        activePin = null;
+        render();
+        if (lastPinEl) lastPinEl.focus();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
